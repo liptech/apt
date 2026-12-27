@@ -37,7 +37,12 @@ log "$deb_count pacote(s) .deb no pool"
 cd "$OUT"
 
 # ---------------------------------------------------------------- indices
-for comp in $COMPONENTS; do
+# Test packages are indexed and signed, but setup.sh keeps its stable defaults.
+INDEX_COMPONENTS="$COMPONENTS"
+if [[ -d pool/testing ]]; then
+  INDEX_COMPONENTS+=" testing"
+fi
+for comp in $INDEX_COMPONENTS; do
   for arch in $ARCHITECTURES; do
     dir="dists/$SUITE/$comp/binary-$arch"
     mkdir -p "$dir"
@@ -68,7 +73,7 @@ apt-ftparchive \
   -o "APT::FTPArchive::Release::Label=$LABEL" \
   -o "APT::FTPArchive::Release::Suite=$SUITE" \
   -o "APT::FTPArchive::Release::Codename=$CODENAME" \
-  -o "APT::FTPArchive::Release::Components=$COMPONENTS" \
+  -o "APT::FTPArchive::Release::Components=$INDEX_COMPONENTS" \
   -o "APT::FTPArchive::Release::Architectures=$ARCHITECTURES" \
   -o "APT::FTPArchive::Release::Description=$DESCRIPTION" \
   release "dists/$SUITE" > "dists/$SUITE/Release.tmp"

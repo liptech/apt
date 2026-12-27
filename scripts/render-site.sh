@@ -40,7 +40,8 @@ def parse_packages(path):
 
 pkgs = []
 for f in sorted(glob.glob(str(out / "dists" / env["SUITE"] / "*" / "binary-*" / "Packages"))):
-    pkgs.extend(parse_packages(f))
+    if pathlib.Path(f).parents[1].name in env["COMPONENTS"].split():
+        pkgs.extend(parse_packages(f))
 
 # Pacotes "all" aparecem no indice de toda arquitetura: lista cada um uma vez.
 seen, unique = set(), []
